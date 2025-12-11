@@ -1,4 +1,4 @@
-# Image onload Directive
+# Image Onload Directive
 ![Version](https://img.shields.io/badge/AngularJS-1.5.5-blue)  
 
 이미지가 <b>완전히 로딩된 시점(load event)</b>을 감지하여 필요한 정보를 전달해주는 AngularJS Directive 입니다.
