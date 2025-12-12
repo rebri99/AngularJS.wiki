@@ -17,7 +17,7 @@ $scope.$watch(watchExpression, listener, [objectEquality]);
 * `objectEquality` - 깊은 비교 여부 (true/false, 기본값: false)
 <br>
 
-### ✔ 기본 동작 방식
+### ✔ 기본 사용법
 ``` javascript
 $scope.$watch('someValue', function(newVal, oldVal) {
     console.log('someValue changed!');
@@ -85,3 +85,111 @@ $scope.myArray = newArray; // 감지됨
 <br>
 
 ## 2. `$watchCollection` - 컬렉션(배열/객체) 전용 감시
+### ✔ 개념
+`$watchCollection`은 **배열(Array)이나 객체(Object)처럼 "컬렉션" 구조의 변경만을 효율적으로 감지**하기 위해 만들어진 감시 함수입니다.
+* **얕은(shallow) 비교**를 수행
+* 컬렉션의 구조 변화에 집중 (요소 추가/삭제, 참조 변경 등)
+* `$watch` + `objectEquality=true`보다 훨씬 가볍고 빠름  
+<br>
+
+### ✔ 기본 사용법
+``` javascript
+$scope.items = [1, 2, 3];
+
+$scope.$watchCollection('items', function (newVal, oldVal) {
+    console.log('items changed');
+});
+```
+<br>
+
+### ✔ 배열(Array) 감시 예제
+1️⃣ **요소 추가 / 삭제 / 교체 → 감지됨**
+``` javascript
+$scope.items.push(4); // 감지됨
+$scope.items.pop(); // 감지됨
+$scope.items[0] = 10; // 감지됨
+```
+`$watchCollection`은 **배열의 길이와 각 인덱스의 참조**를 비교합니다.  
+<br>
+
+2️⃣ **내부 객체의 속성 변경 → 감지 안 됨**
+``` javascript
+$scope.items = [
+    { name: 'Apple' }
+];
+
+$scope.$watchCollection('items', function () {
+    console.log('items changed');
+});
+
+$scope.items[0].name = 'Banana'; // 감지 안 됨
+```
+* 배열의 **구조는 그대로**이고
+* 내부 객체의 **속성만 변경**되었기 때문  
+<br>
+
+3️⃣ **배열 자체를 새로 할당 → 감지됨**
+``` javascript
+$scope.items = [{ name: 'Banana' }]; // 감지됨
+```
+<br>
+
+### ✔ 객체(Object) 감시 예제
+``` javascript
+$scope.user = {
+    name: 'Tom',
+    age: 20
+};
+
+$scope.$watchCollection('user', function () {
+    console.log('user changed');
+});
+```
+1️⃣ **속성 추가 / 삭제 / 교체 → 감지됨**
+``` javascript
+$scope.user.age = 21; // 감지됨
+$scope.user.city = 'Seoul'; // 감지됨
+delete $scope.user.name; // 감지됨
+```
+`$watchCollection`은 **객체의 key 개수와 각 key의 참조**를 비교합니다.  
+<br>
+
+2️⃣ **중첩 객체 내부 변경 → 감지 안 됨**
+``` javascript
+$scope.user = {
+    profile: {
+        name: 'Tom'
+    }
+};
+
+$scope.user.profile.name = 'Jane'; // 감지 안 됨
+```
+`profile` 객체 참조는 그대로이기 때문에 감지가 안 됩니다.
+<br>
+<br>
+
+### ✔ `$watchCollection` vs `$watch (objectEquality=true)`
+|항목|`$watchCollection`|`$watch(..., true)`|
+|-----|-----|-----|
+|비교 방식|얕은 비교|깊은 비교|
+|감시 범위|컬렉션 구조|모든 내부 값|
+|내부 객체 속성|❌|✅|
+|성능|⭐ 빠름|❌ 느림|
+|사용 목적|배열/객체 구조 변화|전체 데이터 무결성|
+<br>
+
+### ✔ `$watchCollection`이 딱 맞는 경우
+✅ 배열에 **항목 추가/삭제**만 관심 있을 때  
+✅ 객체에 **key 변경**만 감지하면 될 때  
+✅ 성능이 중요한 화면 (리스트, 테이블, 반복 UI)  
+``` javascript
+$scope.$watchCollection('todos', function (newTodos) {
+    $scope.todoCount = newTodos.length;
+});
+```
+<br>
+
+> [!WARNING]
+> * **중첩 객체 변경은 감지하지 않음**  
+> * 완전한 깊은 변경 감지가 필요하면 `$watch(..., true)` 사용
+> * primitive 값 감시는 `$watch`가 더 명확
