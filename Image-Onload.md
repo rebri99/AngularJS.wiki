@@ -14,7 +14,7 @@ AngularJS에는 이미지 로딩 완료를 직접 감지하는 기능이 없습�
 ## 구현 설명
 AngularJS 모듈 이름이 `app`이라고 가정하고, Directive를 다음과 같이 정의합니다.
 
-이미지가 로드되면 `updateInfo()가 실행되고, 이미지 크기 정보를 부모 스코프의 함수에 넘겨줍니다.
+이미지가 로드되면 `updateInfo()`가 실행되고, 이미지 크기 정보를 부모 스코프의 함수에 넘겨줍니다.
 
 ``` javascript
 app.directive('imageOnload', [function() {
